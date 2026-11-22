@@ -29,3 +29,7 @@ jobs:
         run: |
           python -m pytest -v
 
+      - name: Build Docker image
+        run: |
+          docker build -t ai-devops-agent:latest .
+
