@@ -31,5 +31,17 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t ai-devops-agent:latest .
+          docker build -t thanishrg/ai-devops-agent:latest .
+
+      - name: Login to Docker Hub
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image
+        if: github.event_name == 'push'
+        run: |
+          docker push thanishrg/ai-devops-agent:latest
 
