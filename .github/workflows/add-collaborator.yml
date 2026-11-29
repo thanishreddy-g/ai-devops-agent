@@ -1,0 +1,53 @@
+
+name: Add GitHub Collaborator
+
+on:
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "Friend's GitHub username"
+        required: true
+        type: string
+
+      permission:
+        description: "Select access level"
+        required: true
+        type: choice
+        options:
+          - pull
+          - push
+          - maintain
+          - admin
+        default: push
+
+jobs:
+  add-collaborator:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Add collaborator to repository
+        env:
+          GH_TOKEN: ${{ secrets.COLLAB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+          USERNAME: ${{ inputs.username }}
+          PERMISSION: ${{ inputs.permission }}
+
+        run: |
+          response=$(curl -sS -o response.json -w "%{http_code}" \
+            -X PUT \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$OWNER/$REPO/collaborators/$USERNAME" \
+            -d "{\"permission\":\"$PERMISSION\"}")
+
+          cat response.json
+
+          if [ "$response" -ne 201 ] && [ "$response" -ne 204 ]; then
+            echo "Failed to add collaborator. HTTP status: $response"
+            exit 1
+          fi
+
+          echo "Collaborator invitation or permission update successful."
+
